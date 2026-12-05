@@ -115,7 +115,8 @@ function luuGhi(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
 let co = Math.min(3, Math.max(0.5, parseFloat(luuDoc("co", "1")) || 1));
 function datCo(v) {
   co = Math.min(3, Math.max(0.5, Math.round(v * 10) / 10));
-  document.documentElement.style.setProperty("--s", co);
+  const vua = (window.innerWidth - 16) / 586;            // bề rộng khối 2 cột ở cỡ 100%
+  document.documentElement.style.setProperty("--s", Math.min(co, Math.max(0.3, vua)));
   $("co").textContent = Math.round(co * 100) + "%";
   luuGhi("co", co);
 }
@@ -123,6 +124,7 @@ $("to").onclick = () => datCo(co + 0.1);
 $("nho").onclick = () => datCo(co - 0.1);
 $("co").onclick = () => datCo(1);
 datCo(co);
+window.addEventListener("resize", () => datCo(co));
 
 /* ---------- Âm lịch (thuật toán Hồ Ngọc Đức, múi giờ +7) ---------- */
 const AL = (() => {
@@ -243,8 +245,14 @@ $("thoitiet").onclick = () => window.open("https://www.google.com/search?q=th%E1
 /* ---------- Hạn mức Claude (đọc từ GitHub Gist do extension ở máy nhà đẩy lên) ---------- */
 const XANH = "var(--xanh)", CAM = "var(--cam)", DO = "var(--do2)", XAM = "var(--phu)";
 const mauPct = (p) => p >= 90 ? DO : p >= 70 ? CAM : XANH;
-(function () { const m = /gist=([0-9a-f]+)/i.exec(location.hash); if (m) { luuGhi("gist", m[1]); history.replaceState(null, "", location.pathname); } })();
-const gistId = luuDoc("gist", "");
+(function () { const m = /gist=([0-9a-f]+)/i.exec(location.hash); if (m) luuGhi("gist", m[1]); })();
+let gistId = luuDoc("gist", "");
+if (gistId && !/gist=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search + "#gist=" + gistId);
+function nhapMa() {
+  const v = ($("ma-gist").value || "").trim(), m = /([0-9a-f]{20,})/i.exec(v);
+  if (!m) { $("ma-loi").textContent = "Chưa đúng: dán nguyên link từ extension (có đoạn #gist=…)."; return; }
+  luuGhi("gist", m[1]); gistId = m[1]; history.replaceState(null, "", location.pathname + location.search + "#gist=" + gistId); etag = ""; layClaude();
+}
 let etag = "", banCuoi = null;
 function docBan(text) { const t = {}; for (const line of String(text).split(/\r?\n/)) { const m = /^([\w]+)=(.*)$/.exec(line); if (m) t[m[1]] = m[2]; } return t; }
 const so = (t, k) => parseFloat(t[k]) || 0;
@@ -256,7 +264,10 @@ function khoi(nhan, pct, mau, phu, nho) {
 }
 function veClaude() {
   const box = $("c-noidung");
-  if (!gistId) { $("c-luc").textContent = ""; box.innerHTML = `<p class="f9 canh">Chưa có mã số liệu. Mở trang này bằng đường link trong extension Hạn mức Claude ở máy nhà (mục "Trang widget trên web").</p>`; return; }
+  if (!gistId) { $("c-luc").textContent = ""; box.innerHTML = `<p class="f9 canh">Thiết bị này chưa có mã số liệu. Dán đường link riêng từ extension Hạn mức Claude ở máy nhà (mục "Trang widget trên web") vào ô dưới rồi bấm Lưu.</p>
+<input id="ma-gist" type="text" placeholder="https://sonndn.github.io/bang-widget/#gist=..." style="width:100%;font-size:calc(9pt*var(--s));padding:4px;border-radius:6px;border:1px solid var(--thanh);background:#1f2731;color:var(--chinh)">
+<button class="nut" style="border:1px solid var(--thanh);border-radius:6px;margin-top:6px;font-size:calc(9pt*var(--s));color:var(--chinh)" onclick="nhapMa()">Lưu</button>
+<p class="f8 loi" id="ma-loi"></p>`; return; }
   const t = banCuoi;
   if (!t) { box.innerHTML = `<p class="f9 phu">Đang tải số liệu…</p>`; return; }
   const tuoi = Date.now() / 1000 - so(t, "written_epoch");
