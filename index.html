@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bảng widget</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#343f4e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bảng widget">
+<style>
+:root{--s:1;--nen:rgba(52,63,78,.92);--chinh:#e8ecf1;--phu:#a0acba;--nhan:#8cd6a0;--do:#f0968c;--thanh:#5a6676;--cam:#fdd663;--xanh:#81c995;--do2:#f28b82}
+*{box-sizing:border-box}
+html,body{margin:0;background:#1f2731;color:var(--chinh);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+body{padding:calc(8px*var(--s))}
+.luoi{display:grid;gap:calc(6px*var(--s));grid-template-columns:repeat(auto-fill,calc(290px*var(--s)));justify-content:start}
+.o{background:var(--nen);border-radius:calc(10px*var(--s));width:calc(290px*var(--s));height:calc(142px*var(--s));position:relative;overflow:hidden;padding:calc(10px*var(--s)) calc(14px*var(--s))}
+.cao{height:calc(290px*var(--s));grid-row:span 2}
+.phu{color:var(--phu)}.nhan{color:var(--nhan)}
+.f7{font-size:calc(7pt*var(--s))}.f8{font-size:calc(8pt*var(--s))}.f9{font-size:calc(9pt*var(--s))}.f10{font-size:calc(10pt*var(--s))}.f11{font-size:calc(11pt*var(--s))}.f12{font-size:calc(12pt*var(--s))}
+.dam{font-weight:600}.cat{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Đồng hồ */
+#gio{font-size:calc(44pt*var(--s));font-weight:300;text-align:center;line-height:1.1}
+.vach{height:calc(3px*var(--s));background:var(--thanh);border-radius:2px;margin:calc(4px*var(--s)) 0}
+.vach>i{display:block;height:100%;background:var(--nhan);border-radius:2px;width:0}
+.giua{text-align:center}
+/* Lịch */
+#lich table{border-collapse:collapse;width:100%;table-layout:fixed;margin-top:calc(2px*var(--s))}
+#lich th{font-size:calc(7pt*var(--s));color:var(--phu);font-weight:600;padding:0}
+#lich td{text-align:center;font-size:calc(8pt*var(--s));padding:0;height:calc(15.5px*var(--s))}
+#lich td.tuan{color:var(--phu);font-size:calc(7pt*var(--s))}
+#lich td.mo{color:var(--thanh)}#lich td.cn{color:var(--do)}
+#lich td.nay span{background:var(--nhan);color:#1e2832;border-radius:calc(4px*var(--s));padding:0 calc(5px*var(--s))}
+.dau{display:flex;align-items:baseline;gap:calc(6px*var(--s))}
+.dau .gian{flex:1;min-width:0}
+.nut{background:none;border:0;color:var(--phu);cursor:pointer;font-size:calc(11pt*var(--s));padding:0 calc(4px*var(--s))}
+/* Thời tiết */
+.hai{display:flex;height:100%}.hai>div{flex:1;min-width:0}
+.hai>div+div{border-left:1px solid var(--thanh);padding-left:calc(12px*var(--s));margin-left:calc(8px*var(--s))}
+#nhiet{font-size:calc(32pt*var(--s));font-weight:300;line-height:1.15}
+.dong{line-height:calc(22px*var(--s))}
+/* Hạn mức Claude */
+.hang{display:flex;justify-content:space-between;align-items:baseline;margin-top:calc(8px*var(--s))}
+.thanh{height:calc(7px*var(--s));background:rgba(255,255,255,.16);border-radius:3px;margin-top:calc(4px*var(--s))}
+.thanh>i{display:block;height:100%;border-radius:3px;min-width:calc(4px*var(--s))}
+.ke{border-top:1px solid rgba(255,255,255,.12);margin:calc(8px*var(--s)) 0 calc(6px*var(--s))}
+.canh{color:var(--cam)}.loi{color:var(--do2)}
+/* Thanh điều khiển */
+.dk{position:fixed;right:8px;bottom:8px;display:flex;gap:4px;opacity:.25;transition:opacity .2s}
+.dk:hover{opacity:1}
+.dk button{background:#343f4e;color:var(--chinh);border:1px solid var(--thanh);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px}
+</style>
+</head>
+<body>
+<div class="luoi">
+  <section class="o" id="dongho">
+    <div id="gio">--:--</div>
+    <div class="vach"><i id="giay"></i></div>
+    <div class="giua f11 dam cat" id="ngay"></div>
+    <div class="giua f9 nhan cat" id="amlich"></div>
+  </section>
+
+  <section class="o cao" id="claude">
+    <div class="hang" style="margin-top:0"><span class="f12 dam">Hạn mức Claude</span><span class="f8 phu" id="c-luc"></span></div>
+    <div id="c-noidung"></div>
+  </section>
+
+  <section class="o" id="lich">
+    <div class="dau">
+      <span class="f9 dam" id="l-tieude" style="cursor:pointer" title="Bấm để về tháng hiện tại"></span>
+      <span class="nhan gian cat" id="l-tuan" style="font-size:calc(6.5pt*var(--s))"></span>
+      <button class="nut" id="l-truoc" title="Tháng trước">‹</button>
+      <button class="nut" id="l-sau" title="Tháng sau">›</button>
+    </div>
+    <table><thead><tr><th>Tuần</th><th>T2</th><th>T3</th><th>T4</th><th>T5</th><th>T6</th><th>T7</th><th>CN</th></tr></thead><tbody id="l-than"></tbody></table>
+  </section>
+
+  <section class="o" id="thoitiet" title="Bấm để xem dự báo chi tiết">
+    <div class="hai">
+      <div>
+        <div class="f9 phu dam">Thủ Dầu Một</div>
+        <div id="nhiet">--</div>
+        <div class="f11 dam cat" id="mota">Đang tải dữ liệu…</div>
+        <div class="f9 phu cat" id="camgiac"></div>
+      </div>
+      <div class="f9">
+        <div class="dong nhan cat" id="cao"></div>
+        <div class="dong nhan cat" id="thap"></div>
+        <div class="dong cat" id="mua"></div>
+        <div class="dong cat" id="am"></div>
+        <div class="dong cat" id="gio-tt"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="dk">
+  <button id="nho" title="Thu nhỏ bớt 10%">−</button>
+  <button id="co" title="Cỡ hiện tại">100%</button>
+  <button id="to" title="Phóng to thêm 10%">+</button>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const p2 = (n) => String(n).padStart(2, "0");
+const THU = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+
+/* ---------- Cỡ hiển thị: mỗi nấc 10%, từ 50% đến 300% ---------- */
+function luuDoc(k, d) { try { return localStorage.getItem(k) ?? d; } catch (_) { return d; } }
+function luuGhi(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+let co = Math.min(3, Math.max(0.5, parseFloat(luuDoc("co", "1")) || 1));
+function datCo(v) {
+  co = Math.min(3, Math.max(0.5, Math.round(v * 10) / 10));
+  document.documentElement.style.setProperty("--s", co);
+  $("co").textContent = Math.round(co * 100) + "%";
+  luuGhi("co", co);
+}
+$("to").onclick = () => datCo(co + 0.1);
+$("nho").onclick = () => datCo(co - 0.1);
+$("co").onclick = () => datCo(1);
+datCo(co);
+
+/* ---------- Âm lịch (thuật toán Hồ Ngọc Đức, múi giờ +7) ---------- */
+const AL = (() => {
+  const INT = Math.floor, PI = Math.PI, TZ = 7;
+  function jd(dd, mm, yy) { const a = INT((14 - mm) / 12), y = yy + 4800 - a, m = mm + 12 * a - 3; return dd + INT((153 * m + 2) / 5) + 365 * y + INT(y / 4) - INT(y / 100) + INT(y / 400) - 32045; }
+  function newMoon(k) {
+    const T = k / 1236.85, T2 = T * T, T3 = T2 * T, dr = PI / 180;
+    let Jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
+    Jd1 += 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+    const M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
+    const Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
+    const F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+    let C1 = (0.1734 - 0.000393 * T) * Math.sin(M * dr) + 0.0021 * Math.sin(2 * dr * M);
+    C1 = C1 - 0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(dr * 2 * Mpr) - 0.0004 * Math.sin(dr * 3 * Mpr);
+    C1 = C1 + 0.0104 * Math.sin(dr * 2 * F) - 0.0051 * Math.sin(dr * (M + Mpr));
+    C1 = C1 - 0.0074 * Math.sin(dr * (M - Mpr)) + 0.0004 * Math.sin(dr * (2 * F + M));
+    C1 = C1 - 0.0004 * Math.sin(dr * (2 * F - M)) - 0.0006 * Math.sin(dr * (2 * F + Mpr));
+    C1 = C1 + 0.0010 * Math.sin(dr * (2 * F - Mpr)) + 0.0005 * Math.sin(dr * (2 * Mpr + M));
+    const dt = T < -11 ? 0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000000081 * T * T3 : -0.000278 + 0.000265 * T + 0.000262 * T2;
+    return Jd1 + C1 - dt;
+  }
+  const nmDay = (k) => INT(newMoon(k) + 0.5 + TZ / 24);
+  function sunLong(jdn) {
+    const T = (jdn - 2451545.0) / 36525, T2 = T * T, dr = PI / 180;
+    const M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+    const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+    let DL = (1.914600 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M);
+    DL += (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.000290 * Math.sin(dr * 3 * M);
+    let L = (L0 + DL) * dr; return L - PI * 2 * INT(L / (PI * 2));
+  }
+  const sl = (dn) => INT(sunLong(dn - 0.5 - TZ / 24) / PI * 6);
+  function m11(yy) { const k = INT((jd(31, 12, yy) - 2415021) / 29.530588853); let nm = nmDay(k); if (sl(nm) >= 9) nm = nmDay(k - 1); return nm; }
+  function leapOff(a11) { const k = INT((a11 - 2415021.076998695) / 29.530588853 + 0.5); let last, i = 1, arc = sl(nmDay(k + i)); do { last = arc; i++; arc = sl(nmDay(k + i)); } while (arc !== last && i < 14); return i - 1; }
+  return function (dd, mm, yy) {
+    const dn = jd(dd, mm, yy), k = INT((dn - 2415021.076998695) / 29.530588853);
+    let ms = nmDay(k + 1); if (ms > dn) ms = nmDay(k);
+    let a11 = m11(yy), b11 = a11, ly;
+    if (a11 >= ms) { ly = yy; a11 = m11(yy - 1); } else { ly = yy + 1; b11 = m11(yy + 1); }
+    const ld = dn - ms + 1, diff = INT((ms - a11) / 29);
+    let leap = 0, lm = diff + 11;
+    if (b11 - a11 > 365) { const ld2 = leapOff(a11); if (diff >= ld2) { lm = diff + 10; if (diff === ld2) leap = 1; } }
+    if (lm > 12) lm -= 12;
+    if (lm >= 11 && diff < 4) ly -= 1;
+    return { d: ld, m: lm, y: ly, leap };
+  };
+})();
+const CAN = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
+const CHI = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
+
+/* ---------- Đồng hồ ---------- */
+let ngayDaVe = "";
+function veDongHo() {
+  const n = new Date();
+  $("gio").textContent = p2(n.getHours()) + ":" + p2(n.getMinutes());
+  $("giay").style.width = (n.getSeconds() / 59 * 100) + "%";
+  const khoa = n.toDateString();
+  if (khoa !== ngayDaVe) {
+    ngayDaVe = khoa;
+    $("ngay").textContent = `${THU[n.getDay()]}, ngày ${n.getDate()} tháng ${n.getMonth() + 1} năm ${n.getFullYear()}`;
+    const a = AL(n.getDate(), n.getMonth() + 1, n.getFullYear());
+    $("amlich").textContent = `Âm lịch: ngày ${a.d} tháng ${a.m}${a.leap ? " nhuận" : ""} năm ${CAN[(a.y + 6) % 10]} ${CHI[(a.y + 8) % 12]}`;
+    veLich();
+  }
+}
+
+/* ---------- Lịch tháng (tuần bắt đầu thứ Hai, số tuần ISO 8601) ---------- */
+let lechThang = 0;
+function tuanISO(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const wd = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - wd); const j1 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - j1) / 864e5 + 1) / 7); }
+function veLich() {
+  const nay = new Date();
+  const dau = new Date(nay.getFullYear(), nay.getMonth() + lechThang, 1);
+  const y = dau.getFullYear(), m = dau.getMonth();
+  $("l-tieude").textContent = `Tháng ${m + 1} năm ${y}`;
+  const nam = nay.getFullYear(), nhuan = (nam % 4 === 0 && nam % 100 !== 0) || nam % 400 === 0;
+  const thuTu = Math.round((new Date(nam, nay.getMonth(), nay.getDate()) - new Date(nam, 0, 1)) / 864e5) + 1;
+  $("l-tuan").textContent = `Tuần ${tuanISO(nay)} - ngày ${thuTu}/${nhuan ? 366 : 365}`;
+  const lui = (dau.getDay() + 6) % 7;
+  const batDau = new Date(y, m, 1 - lui);
+  let html = "";
+  for (let r = 0; r < 6; r++) {
+    const d0 = new Date(batDau.getFullYear(), batDau.getMonth(), batDau.getDate() + r * 7);
+    html += `<tr><td class="tuan">${tuanISO(d0)}</td>`;
+    for (let c = 0; c < 7; c++) {
+      const d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + c);
+      let cls = d.getMonth() !== m ? "mo" : (c === 6 ? "cn" : "");
+      if (d.toDateString() === nay.toDateString() && d.getMonth() === m) cls = "nay";
+      html += `<td class="${cls}"><span>${d.getDate()}</span></td>`;
+    }
+    html += "</tr>";
+  }
+  $("l-than").innerHTML = html;
+}
+$("l-truoc").onclick = () => { lechThang--; veLich(); };
+$("l-sau").onclick = () => { lechThang++; veLich(); };
+$("l-tieude").onclick = () => { lechThang = 0; veLich(); };
+
+/* ---------- Thời tiết Thủ Dầu Một (Open-Meteo, 30 phút một lần) ---------- */
+const MA_TROI = { 0: "Trời quang", 1: "Gần như quang đãng", 2: "Có mây rải rác", 3: "Nhiều mây", 45: "Sương mù", 48: "Sương mù", 51: "Mưa phùn", 53: "Mưa phùn", 55: "Mưa phùn", 56: "Mưa phùn", 57: "Mưa phùn", 61: "Mưa nhỏ", 63: "Mưa vừa", 65: "Mưa to", 66: "Mưa to", 67: "Mưa to", 80: "Mưa rào nhẹ", 81: "Mưa rào", 82: "Mưa rào rất to", 95: "Dông", 96: "Dông kèm mưa đá", 99: "Dông kèm mưa đá" };
+async function layThoiTiet() {
+  try {
+    const u = "https://api.open-meteo.com/v1/forecast?latitude=10.98&longitude=106.65&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FBangkok&forecast_days=1";
+    const j = await (await fetch(u)).json();
+    const c = j.current, d = j.daily, R = Math.round;
+    $("nhiet").textContent = R(c.temperature_2m) + "°C";
+    $("mota").textContent = MA_TROI[c.weather_code] || "Không rõ";
+    $("camgiac").textContent = `Cảm giác như ${R(c.apparent_temperature)}°C`;
+    $("cao").textContent = `Cao nhất: ${R(d.temperature_2m_max[0])}°C`;
+    $("thap").textContent = `Thấp nhất: ${R(d.temperature_2m_min[0])}°C`;
+    $("mua").textContent = `Khả năng mưa: ${d.precipitation_probability_max[0]}%`;
+    $("am").textContent = `Độ ẩm: ${c.relative_humidity_2m}%`;
+    $("gio-tt").textContent = `Gió: ${R(c.wind_speed_10m)} km/h`;
+  } catch (_) {
+    $("mota").textContent = "Mất kết nối, sẽ thử lại sau";
+  }
+}
+$("thoitiet").onclick = () => window.open("https://www.google.com/search?q=th%E1%BB%9Di+ti%E1%BA%BFt+Th%E1%BB%A7+D%E1%BA%A7u+M%E1%BB%99t", "_blank");
+
+/* ---------- Hạn mức Claude (đọc từ GitHub Gist do extension ở máy nhà đẩy lên) ---------- */
+const XANH = "var(--xanh)", CAM = "var(--cam)", DO = "var(--do2)", XAM = "var(--phu)";
+const mauPct = (p) => p >= 90 ? DO : p >= 70 ? CAM : XANH;
+(function () { const m = /gist=([0-9a-f]+)/i.exec(location.hash); if (m) { luuGhi("gist", m[1]); history.replaceState(null, "", location.pathname); } })();
+const gistId = luuDoc("gist", "");
+let etag = "", banCuoi = null;
+function docBan(text) { const t = {}; for (const line of String(text).split(/\r?\n/)) { const m = /^([\w]+)=(.*)$/.exec(line); if (m) t[m[1]] = m[2]; } return t; }
+const so = (t, k) => parseFloat(t[k]) || 0;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function khoi(nhan, pct, mau, phu, nho) {
+  return `<div class="hang"><span class="${nho ? "f9" : "f10"}">${esc(nhan)}</span><span class="${nho ? "f9" : "f10"} dam" style="color:${mau}">${pct}%</span></div>` +
+    `<div class="thanh" style="height:calc(${nho ? 5 : 7}px*var(--s))"><i style="width:${Math.max(0, Math.min(100, pct))}%;background:${mau}"></i></div>` +
+    `<div class="f8 phu cat" style="margin-top:calc(3px*var(--s))">${esc(phu)}</div>`;
+}
+function veClaude() {
+  const box = $("c-noidung");
+  if (!gistId) { $("c-luc").textContent = ""; box.innerHTML = `<p class="f9 canh">Chưa có mã số liệu. Mở trang này bằng đường link trong extension Hạn mức Claude ở máy nhà (mục "Trang widget trên web").</p>`; return; }
+  const t = banCuoi;
+  if (!t) { box.innerHTML = `<p class="f9 phu">Đang tải số liệu…</p>`; return; }
+  const tuoi = Date.now() / 1000 - so(t, "written_epoch");
+  let tt = "ok";
+  if (so(t, "version") !== 1) tt = "format"; else if (tuoi > 12 * 60) tt = "stale"; else if (so(t, "ok") !== 1) tt = t.err === "auth" ? "auth" : "error";
+  $("c-luc").textContent = "lúc " + (t.updated_hm || "--:--");
+  const mau = (p) => tt === "ok" ? mauPct(p) : XAM;
+  let h = "";
+  if (so(t, "ses_has")) h += khoi("Phiên hiện tại", so(t, "ses_pct"), mau(so(t, "ses_pct")), "đặt lại " + (t.ses_reset_txt || "--"));
+  if (so(t, "wk_has")) h += khoi("Hằng tuần · Tất cả mô hình", so(t, "wk_pct"), mau(so(t, "wk_pct")), "đặt lại " + (t.wk_reset_txt || "--"));
+  if (so(t, "sc_has")) h += khoi(t.sc_name || "Khác", so(t, "sc_pct"), mau(so(t, "sc_pct")), (t.sc_share ? `tối đa ${t.sc_share}% hạn mức tuần · ` : "") + "đặt lại " + (t.sc_reset_txt || "--"), true);
+  h += `<div class="ke"></div>`;
+  if (so(t, "day_has")) h += `<div class="f10" style="color:${so(t, "day_over") ? DO : XANH}">Hôm nay: ${so(t, "day_used")}% / ngân sách ${so(t, "day_budget")}%</div>`;
+  if (tt === "ok" && so(t, "fc_has")) h += `<div class="f8 canh" style="margin-top:calc(4px*var(--s))">Lưu ý: sắp hết hạn mức ${t.fc_key === "five_hour" ? "phiên" : "tuần"}, khoảng ${esc(t.fc_txt || "")}</div>`;
+  if (t.bd_txt) h += `<div class="f8 phu cat" style="margin-top:calc(4px*var(--s))">Tuần này dùng cho: ${esc(t.bd_txt)}</div>`;
+  const loi = { stale: `Số liệu cũ ${Math.floor(tuoi / 60)} phút: kiểm Chrome ở máy nhà.`, auth: "Chrome ở máy nhà chưa đăng nhập claude.ai.", error: "Lần đọc gần nhất ở máy nhà bị lỗi, số có thể đã cũ.", format: "Số liệu khác dạng: cần cập nhật trang widget." }[tt];
+  if (loi) h += `<div class="f8 loi" style="margin-top:calc(4px*var(--s))">${loi}</div>`;
+  box.innerHTML = h;
+}
+async function layClaude() {
+  if (!gistId) return veClaude();
+  try {
+    const r = await fetch("https://api.github.com/gists/" + gistId, { headers: etag ? { "If-None-Match": etag, Accept: "application/vnd.github+json" } : { Accept: "application/vnd.github+json" }, cache: "no-store" });
+    if (r.status === 200) {
+      etag = r.headers.get("ETag") || "";
+      const j = await r.json(), f = j.files && j.files["status.txt"];
+      let text = f ? f.content : "";
+      if (f && f.truncated && f.raw_url) text = await (await fetch(f.raw_url)).text();
+      banCuoi = docBan(text);
+    } else if (r.status === 404) {
+      $("c-noidung").innerHTML = `<p class="f9 loi">Không tìm thấy số liệu: mã trong link không đúng hoặc gist đã bị xoá. Mở lại trang bằng link trong extension.</p>`; return;
+    }
+  } catch (_) {}
+  veClaude();
+}
+
+/* ---------- Chạy ---------- */
+veDongHo(); setInterval(veDongHo, 1000);
+layThoiTiet(); setInterval(layThoiTiet, 30 * 60e3);
+layClaude(); setInterval(layClaude, 60e3); setInterval(veClaude, 30e3);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
