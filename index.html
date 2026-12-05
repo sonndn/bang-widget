@@ -17,6 +17,10 @@ html,body{margin:0;background:#1f2731;color:var(--chinh);font-family:"Segoe UI",
 body{padding:calc(8px*var(--s))}
 .luoi{display:grid;gap:calc(6px*var(--s));grid-template-columns:repeat(2,calc(290px*var(--s)));grid-template-areas:"dongho claude" "lich claude" "thoitiet .";justify-content:start;align-content:start;width:max-content}
 #dongho{grid-area:dongho}#claude{grid-area:claude}#lich{grid-area:lich}#thoitiet{grid-area:thoitiet}
+/* iPhone, iPad: một cột, rộng vừa khít màn hình */
+html.mot-cot .luoi{grid-template-columns:calc(290px*var(--s));grid-template-areas:"dongho" "claude" "lich" "thoitiet"}
+html.mot-cot .dk{display:none}
+html.mot-cot body{padding-top:max(calc(8px*var(--s)),env(safe-area-inset-top));padding-bottom:max(calc(8px*var(--s)),env(safe-area-inset-bottom))}
 .o{background:var(--nen);border-radius:calc(10px*var(--s));width:calc(290px*var(--s));height:calc(142px*var(--s));position:relative;overflow:hidden;padding:calc(10px*var(--s)) calc(14px*var(--s))}
 .cao{height:calc(290px*var(--s))}
 .phu{color:var(--phu)}.nhan{color:var(--nhan)}
@@ -111,6 +115,8 @@ const THU = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm",
 
 /* ---------- Cỡ hiển thị: mỗi nấc 10%, từ 50% đến 300% ---------- */
 // Khi đã cài thành app (cửa sổ riêng): giữ đúng cỡ đã chọn và tự đặt kích thước cửa sổ vừa khít các widget.
+// Điện thoại và máy tính bảng (màn hình cảm ứng, kể cả iPad tự nhận là máy Mac).
+function motCot() { return window.matchMedia("(pointer: coarse)").matches || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)); }
 function laApp() { return window.matchMedia("(display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay)").matches; }
 function vuaCuaSo() {
   const k = document.querySelector(".luoi").getBoundingClientRect();
@@ -124,8 +130,15 @@ function luuGhi(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
 let co = Math.min(3, Math.max(0.5, parseFloat(luuDoc("co", "1")) || 1));
 function datCo(v) {
   co = Math.min(3, Math.max(0.5, Math.round(v * 10) / 10));
+  const html = document.documentElement;
+  if (motCot()) {                                        // iPhone, iPad: một cột, phóng theo bề ngang màn hình
+    html.classList.add("mot-cot");
+    html.style.setProperty("--s", Math.min(3, document.documentElement.clientWidth / 306));
+    return;
+  }
+  html.classList.remove("mot-cot");
   const vua = (window.innerWidth - 16) / 586;            // bề rộng khối 2 cột ở cỡ 100%
-  document.documentElement.style.setProperty("--s", laApp() ? co : Math.min(co, Math.max(0.3, vua)));
+  html.style.setProperty("--s", laApp() ? co : Math.min(co, Math.max(0.3, vua)));
   if (laApp()) requestAnimationFrame(vuaCuaSo);
   $("co").textContent = Math.round(co * 100) + "%";
   luuGhi("co", co);
@@ -134,7 +147,7 @@ $("to").onclick = () => datCo(co + 0.1);
 $("nho").onclick = () => datCo(co - 0.1);
 $("co").onclick = () => datCo(1);
 datCo(co);
-window.addEventListener("resize", () => { if (!laApp()) datCo(co); });
+window.addEventListener("resize", () => { if (!laApp() || motCot()) datCo(co); });
 
 /* ---------- Âm lịch (thuật toán Hồ Ngọc Đức, múi giờ +7) ---------- */
 const AL = (() => {
