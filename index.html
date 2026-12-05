@@ -49,7 +49,7 @@ body{padding:calc(8px*var(--s))}
 .ke{border-top:1px solid rgba(255,255,255,.12);margin:calc(8px*var(--s)) 0 calc(6px*var(--s))}
 .canh{color:var(--cam)}.loi{color:var(--do2)}
 /* Thanh điều khiển */
-.dk{position:fixed;right:8px;bottom:8px;display:flex;gap:4px;opacity:.25;transition:opacity .2s}
+.dk{position:fixed;right:calc(10px*var(--s));bottom:calc(10px*var(--s));display:flex;gap:4px;opacity:.25;transition:opacity .2s}
 .dk:hover{opacity:1}
 .dk button{background:#343f4e;color:var(--chinh);border:1px solid var(--thanh);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px}
 </style>
@@ -110,13 +110,23 @@ const p2 = (n) => String(n).padStart(2, "0");
 const THU = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
 
 /* ---------- Cỡ hiển thị: mỗi nấc 10%, từ 50% đến 300% ---------- */
+// Khi đã cài thành app (cửa sổ riêng): giữ đúng cỡ đã chọn và tự đặt kích thước cửa sổ vừa khít các widget.
+function laApp() { return window.matchMedia("(display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay)").matches; }
+function vuaCuaSo() {
+  const k = document.querySelector(".luoi").getBoundingClientRect();
+  const dem = 8 * co;                                    // lề quanh khối widget
+  const w = Math.ceil(k.right + dem + (window.outerWidth - window.innerWidth));
+  const h = Math.ceil(k.bottom + dem + (window.outerHeight - window.innerHeight));
+  if (Math.abs(window.outerWidth - w) > 2 || Math.abs(window.outerHeight - h) > 2) { try { window.resizeTo(w, h); } catch (_) {} }
+}
 function luuDoc(k, d) { try { return localStorage.getItem(k) ?? d; } catch (_) { return d; } }
 function luuGhi(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
 let co = Math.min(3, Math.max(0.5, parseFloat(luuDoc("co", "1")) || 1));
 function datCo(v) {
   co = Math.min(3, Math.max(0.5, Math.round(v * 10) / 10));
   const vua = (window.innerWidth - 16) / 586;            // bề rộng khối 2 cột ở cỡ 100%
-  document.documentElement.style.setProperty("--s", Math.min(co, Math.max(0.3, vua)));
+  document.documentElement.style.setProperty("--s", laApp() ? co : Math.min(co, Math.max(0.3, vua)));
+  if (laApp()) requestAnimationFrame(vuaCuaSo);
   $("co").textContent = Math.round(co * 100) + "%";
   luuGhi("co", co);
 }
@@ -124,7 +134,7 @@ $("to").onclick = () => datCo(co + 0.1);
 $("nho").onclick = () => datCo(co - 0.1);
 $("co").onclick = () => datCo(1);
 datCo(co);
-window.addEventListener("resize", () => datCo(co));
+window.addEventListener("resize", () => { if (!laApp()) datCo(co); });
 
 /* ---------- Âm lịch (thuật toán Hồ Ngọc Đức, múi giờ +7) ---------- */
 const AL = (() => {
