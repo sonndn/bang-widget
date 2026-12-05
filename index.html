@@ -15,9 +15,10 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:#1f2731;color:var(--chinh);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
 body{padding:calc(8px*var(--s))}
-.luoi{display:grid;gap:calc(6px*var(--s));grid-template-columns:repeat(auto-fill,calc(290px*var(--s)));justify-content:start}
+.luoi{display:grid;gap:calc(6px*var(--s));grid-template-columns:repeat(2,calc(290px*var(--s)));grid-template-areas:"dongho claude" "lich claude" "thoitiet .";justify-content:start;align-content:start;width:max-content}
+#dongho{grid-area:dongho}#claude{grid-area:claude}#lich{grid-area:lich}#thoitiet{grid-area:thoitiet}
 .o{background:var(--nen);border-radius:calc(10px*var(--s));width:calc(290px*var(--s));height:calc(142px*var(--s));position:relative;overflow:hidden;padding:calc(10px*var(--s)) calc(14px*var(--s))}
-.cao{height:calc(290px*var(--s));grid-row:span 2}
+.cao{height:calc(290px*var(--s))}
 .phu{color:var(--phu)}.nhan{color:var(--nhan)}
 .f7{font-size:calc(7pt*var(--s))}.f8{font-size:calc(8pt*var(--s))}.f9{font-size:calc(9pt*var(--s))}.f10{font-size:calc(10pt*var(--s))}.f11{font-size:calc(11pt*var(--s))}.f12{font-size:calc(12pt*var(--s))}
 .dam{font-weight:600}.cat{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
