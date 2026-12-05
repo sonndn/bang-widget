@@ -19,7 +19,8 @@ body{padding:calc(8px*var(--s))}
 #dongho{grid-area:dongho}#claude{grid-area:claude}#lich{grid-area:lich}#thoitiet{grid-area:thoitiet}
 /* iPhone, iPad: một cột, rộng vừa khít màn hình */
 html.mot-cot .luoi{grid-template-columns:calc(290px*var(--s));grid-template-areas:"dongho" "claude" "lich" "thoitiet"}
-html.mot-cot .dk{display:none}
+html.cam-ung .dk{display:none}
+html.cam-ung .luoi{margin:0 auto}
 html.mot-cot body{padding-top:max(calc(8px*var(--s)),env(safe-area-inset-top));padding-bottom:max(calc(8px*var(--s)),env(safe-area-inset-bottom))}
 .o{background:var(--nen);border-radius:calc(10px*var(--s));width:calc(290px*var(--s));height:calc(142px*var(--s));position:relative;overflow:hidden;padding:calc(10px*var(--s)) calc(14px*var(--s))}
 .cao{height:calc(290px*var(--s))}
@@ -131,12 +132,23 @@ let co = Math.min(3, Math.max(0.5, parseFloat(luuDoc("co", "1")) || 1));
 function datCo(v) {
   co = Math.min(3, Math.max(0.5, Math.round(v * 10) / 10));
   const html = document.documentElement;
-  if (motCot()) {                                        // iPhone, iPad: một cột, phóng theo bề ngang màn hình
-    html.classList.add("mot-cot");
-    html.style.setProperty("--s", Math.min(3, document.documentElement.clientWidth / 306));
+  if (motCot()) {                                        // màn hình cảm ứng: tự khớp, ẩn nút − / +
+    html.classList.add("cam-ung");
+    const W = document.documentElement.clientWidth, H = window.innerHeight;
+    const laDienThoai = Math.min(screen.width, screen.height) < 600;
+    if (laDienThoai) {                                   // iPhone: một cột, rộng vừa khít, cuộn dọc
+      html.classList.add("mot-cot");
+      html.style.setProperty("--s", Math.min(3, W / 306));
+    } else if (H > W) {                                  // iPad dọc: một cột, cả 4 ô vừa trọn màn hình
+      html.classList.add("mot-cot");
+      html.style.setProperty("--s", Math.min(W / 306, (H - 4) / 750));
+    } else {                                             // iPad ngang: bố cục máy tính, vừa trọn màn hình
+      html.classList.remove("mot-cot");
+      html.style.setProperty("--s", Math.min(W / 602, (H - 4) / 454));
+    }
     return;
   }
-  html.classList.remove("mot-cot");
+  html.classList.remove("mot-cot", "cam-ung");
   const vua = (window.innerWidth - 16) / 586;            // bề rộng khối 2 cột ở cỡ 100%
   html.style.setProperty("--s", laApp() ? co : Math.min(co, Math.max(0.3, vua)));
   if (laApp()) requestAnimationFrame(vuaCuaSo);
@@ -148,6 +160,7 @@ $("nho").onclick = () => datCo(co - 0.1);
 $("co").onclick = () => datCo(1);
 datCo(co);
 window.addEventListener("resize", () => { if (!laApp() || motCot()) datCo(co); });
+window.addEventListener("orientationchange", () => setTimeout(() => datCo(co), 300));
 
 /* ---------- Âm lịch (thuật toán Hồ Ngọc Đức, múi giờ +7) ---------- */
 const AL = (() => {
