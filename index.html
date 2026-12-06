@@ -316,7 +316,12 @@ function veClaude() {
   if (so(t, "wk_has")) h += khoi("Hằng tuần · Tất cả mô hình", so(t, "wk_pct"), mau(so(t, "wk_pct")), "đặt lại " + (t.wk_reset_txt || "--"));
   if (so(t, "sc_has")) h += khoi(t.sc_name || "Khác", so(t, "sc_pct"), mau(so(t, "sc_pct")), (t.sc_share ? `tối đa ${t.sc_share}% hạn mức tuần · ` : "") + "đặt lại " + (t.sc_reset_txt || "--"), true);
   h += `<div class="ke"></div>`;
-  if (so(t, "day_has")) h += `<div class="f10" style="color:${so(t, "day_over") ? DO : XANH}">Hôm nay: ${so(t, "day_used")}% / ngân sách ${so(t, "day_budget")}%</div>`;
+  if (so(t, "day_has")) {                                  // hôm nay so với ngân sách ngày, kèm thanh
+    const dB = so(t, "day_budget"), dU = so(t, "day_used"), dR = dB > 0 ? dU / dB * 100 : 0;
+    const dM = tt !== "ok" ? XAM : (so(t, "day_over") || dR >= 100) ? DO : dR >= 70 ? CAM : XANH;
+    h += `<div class="hang" style="margin-top:0"><span class="f9" style="color:${so(t, "day_over") ? DO : XANH}">Hôm nay: ${dU}% / ngân sách ${dB}%</span><span class="f9 dam" style="color:${dM}">${Math.round(dR)}%</span></div>` +
+      `<div class="thanh" style="height:calc(5px*var(--s))"><i style="width:${Math.max(0, Math.min(100, dR))}%;background:${dM}"></i></div>`;
+  }
   if (tt === "ok" && so(t, "fc_has")) h += `<div class="f8 canh" style="margin-top:calc(4px*var(--s))">Lưu ý: sắp hết hạn mức ${t.fc_key === "five_hour" ? "phiên" : "tuần"}, khoảng ${esc(t.fc_txt || "")}</div>`;
   if (t.bd_txt) h += `<div class="f8 phu cat" style="margin-top:calc(4px*var(--s))">Tuần này dùng cho: ${esc(t.bd_txt)}</div>`;
   const loi = { stale: `Số liệu cũ ${Math.floor(tuoi / 60)} phút: kiểm Chrome ở máy nhà.`, auth: "Chrome ở máy nhà chưa đăng nhập claude.ai.", error: "Lần đọc gần nhất ở máy nhà bị lỗi, số có thể đã cũ.", format: "Số liệu khác dạng: cần cập nhật trang widget." }[tt];
