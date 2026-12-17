@@ -226,6 +226,21 @@ function veDongHo() {
   }
 }
 
+/* ---------- Ngày nghỉ theo Lịch làm việc STELLAPHARM CN1 (lấy từ Google Calendar "Công việc" ngày 17/12/2026) ---------- */
+const CT_TU = "2026-11-01", CT_DEN = "2027-12-31";
+const THU7_DI_LAM = new Set(["2026-11-14", "2026-11-28", "2026-12-12", "2026-12-26", "2027-01-09", "2027-01-16", "2027-01-23", "2027-01-30", "2027-02-20", "2027-02-27", "2027-03-13", "2027-03-27", "2027-04-10", "2027-04-24", "2027-05-08", "2027-05-29", "2027-06-12", "2027-06-26", "2027-07-10", "2027-07-31", "2027-08-14", "2027-08-28", "2027-09-11", "2027-09-25", "2027-10-09", "2027-10-30", "2027-11-13", "2027-11-27", "2027-12-11", "2027-12-25"]);
+const NGHI = [["2027-01-01", "2027-01-01"], ["2027-02-04", "2027-02-14"], ["2027-04-16", "2027-04-16"], ["2027-04-30", "2027-05-02"], ["2027-05-03", "2027-05-03"], ["2027-09-02", "2027-09-05"], ["2027-11-24", "2027-11-24"]];
+function ngayNghi(d) {
+  const k = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`, wd = d.getDay();
+  if (wd === 0) return true;
+  if (NGHI.some(([a, b]) => k >= a && k <= b)) return true;
+  if (wd === 6) {
+    if (k >= CT_TU && k <= CT_DEN) return !THU7_DI_LAM.has(k);
+    const tuan = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12) - new Date(2026, 10, 14, 12)) / 864e5 / 7);
+    return tuan % 2 !== 0;                                // ngoài khoảng có dữ liệu: thứ Bảy xen kẽ 2 tuần
+  }
+  return false;
+}
 /* ---------- Lịch tháng (tuần bắt đầu thứ Hai, số tuần ISO 8601) ---------- */
 let lechThang = 0;
 function tuanISO(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const wd = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - wd); const j1 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - j1) / 864e5 + 1) / 7); }
@@ -245,7 +260,7 @@ function veLich() {
     html += `<tr><td class="tuan">${tuanISO(d0)}</td>`;
     for (let c = 0; c < 7; c++) {
       const d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + c);
-      let cls = d.getMonth() !== m ? "mo" : (c === 6 ? "cn" : "");
+      let cls = d.getMonth() !== m ? "mo" : (ngayNghi(d) ? "cn" : "");
       if (d.toDateString() === nay.toDateString() && d.getMonth() === m) cls = "nay";
       html += `<td class="${cls}"><span>${d.getDate()}</span></td>`;
     }
